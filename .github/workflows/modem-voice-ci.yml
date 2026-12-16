@@ -1,6 +1,8 @@
 name: modem-voice-ci
 
 on:
+  push:
+    branches: [ci-final-r3, ci-132-merge-r3]
   pull_request:
     paths:
       - 'internal/modemvoice/**'
