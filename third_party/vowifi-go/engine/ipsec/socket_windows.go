@@ -5,14 +5,13 @@ import (
 	"fmt"
 )
 
-// setListenSocketOptions reports port reuse and device binding as unsupported.
-// Winsock has no SO_REUSEPORT, and its SO_REUSEADDR lets another socket
-// forcibly bind the same port, after which delivery is indeterminate, so it is
-// not used as a stand-in.
+// Variant B (scratch): leave the listener unshared. Winsock has no
+// SO_REUSEPORT, and SO_REUSEADDR would let another socket forcibly bind the
+// same port, so a second bind on the port fails with the system error. Device
+// binding is reported as unsupported.
 func setListenSocketOptions(_ uintptr, bindToDevice string) error {
-	err := fmt.Errorf("SO_REUSEPORT is not supported on windows: %w", errors.ErrUnsupported)
 	if bindToDevice != "" {
-		err = fmt.Errorf("%w; SO_BINDTODEVICE %q is not supported on windows: %w", err, bindToDevice, errors.ErrUnsupported)
+		return fmt.Errorf("SO_BINDTODEVICE %q is not supported on windows: %w", bindToDevice, errors.ErrUnsupported)
 	}
-	return err
+	return nil
 }
