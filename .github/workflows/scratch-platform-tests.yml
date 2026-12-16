@@ -1,0 +1,32 @@
+# Scratch workflow for the fork only; not part of any upstream PR.
+name: scratch-platform-tests
+on:
+  push:
+    branches: [ci-win-a, ci-win-b]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: third_party/vowifi-go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: engine/ipsec
+        run: go test -count=1 -v ./engine/ipsec
+      - name: engine/swu
+        if: always()
+        run: go test -count=1 -v ./engine/swu
+      - name: voice/media
+        if: always()
+        run: go test -count=1 -v ./internal/vowifi/voice/media
